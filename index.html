@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Farmers Market — Real Growers Attending Weekend Markets Across the U.S.</title>
+  <meta
+    name="description"
+    content="Explore an interactive map of the United States to pinpoint your location and discover verified real farmers attending weekend farmers markets near you."
+  />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Farmers Market — Real Growers Attending Weekend Markets Across the U.S." />
+  <meta
+    property="og:description"
+    content="Click anywhere on the United States map to pinpoint your location and meet verified producer-only farmers attending weekend markets near you."
+  />
+  <meta property="og:url" content="https://stevensoncb1.github.io/farmers-market/" />
+  <meta property="og:image" content="https://stevensoncb1.github.io/farmers-market/assets/market_morning.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link
+    rel="icon"
+    type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2324513B'/%3E%3Cpath d='M16 26V13M16 18c0-5 4.2-8 9-8 0 4.8-3.4 8-9 8ZM16 14.5C16 10 12 7 7 7c0 4.8 3.6 7.5 9 7.5Z' fill='none' stroke='%23FCFBF7' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"
+  />
+  <link rel="preload" as="image" href="assets/market_morning.jpg" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Sticky Editorial Header -->
+  <header class="site-header">
+    <div class="header-inner">
+      <a href="#top" id="brand-home-link" class="brand" aria-label="Farmers Market Home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22V10" />
+            <path d="M12 14C12 9 16.5 6 21 6C21 11 17.5 14 12 14Z" />
+            <path d="M12 11C12 6.5 8 3 3 3C3 8 6.5 11 12 11Z" />
+          </svg>
+        </span>
+        <span class="brand-text">
+          <span class="brand-name">Farmers Market</span>
+          <span class="brand-sub">Weekend Grower Atlas · Dec 12–13</span>
+        </span>
+      </a>
+
+      <!-- Smart City / ZIP / State / Crop Search + Geolocation -->
+      <div class="search-cluster">
+        <div class="search-box">
+          <span class="search-icon" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="8" />
+              <path d="m21 21-4.3-4.3" />
+            </svg>
+          </span>
+          <input
+            id="location-search-input"
+            class="search-input"
+            type="search"
+            autocomplete="off"
+            placeholder="City, state, ZIP, farmer, or crop (e.g. Austin, apples)..."
+            aria-label="Search location, farmer, or seasonal crop"
+          />
+          <button id="search-clear-btn" class="search-clear" type="button" aria-label="Clear search">&times;</button>
+          <div id="search-dropdown" class="search-dropdown" role="listbox" aria-label="Location suggestions"></div>
+        </div>
+
+        <button id="use-location-btn" class="btn-locate" type="button" title="Jump to your current U.S. location">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="3" />
+            <path d="M12 2v3M12 19v3M2 12h3M19 12h3" />
+          </svg>
+          <span>Near Me</span>
+        </button>
+      </div>
+
+      <!-- Actions: Weekend Shopping Plan & Add a Farmer -->
+      <div class="header-actions">
+        <button id="open-basket-btn" class="btn-secondary" type="button">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z" />
+            <path d="M3 6h18" />
+            <path d="M16 10a4 4 0 0 1-8 0" />
+          </svg>
+          <span class="btn-label-hide-sm">Weekend List</span>
+          <span id="basket-count" class="basket-count">0</span>
+        </button>
+
+        <button id="open-add-farmer-btn" class="btn-primary" type="button">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 5v14M5 12h14" />
+          </svg>
+          <span>List a Farmer</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="top" class="atlas-shell">
+    <!-- Compact Editorial Intro right above the United States Map -->
+    <section class="hero-intro" aria-label="Introduction">
+      <div class="hero-copy">
+        <h1>Find the real farmers at your weekend market.</h1>
+        <p>
+          Point anywhere on the United States map to drop your location and see verified producer-only
+          farmers bringing fresh harvests to weekend stalls near you—zero wholesale resellers.
+        </p>
+      </div>
+
+      <div class="hero-metrics" aria-label="Nationwide weekend snapshot">
+        <div class="metric-item">
+          <span id="metric-markets" class="metric-val">33</span>
+          <span class="metric-lbl">Weekend Markets</span>
+        </div>
+        <div class="metric-divider" aria-hidden="true"></div>
+        <div class="metric-item">
+          <span id="metric-farmers" class="metric-val">1,540+</span>
+          <span class="metric-lbl">Real Growers</span>
+        </div>
+        <div class="metric-divider" aria-hidden="true"></div>
+        <div class="metric-item">
+          <span class="metric-val">Sat–Sun</span>
+          <span class="metric-lbl">Dec 12–13 Harvest</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Main Split Stage: United States Cartographic Map + Contextual Explorer -->
+    <section class="atlas-grid" aria-label="Interactive United States Farmers Market Map">
+      <!-- Left: Interactive United States Map -->
+      <div class="map-stage" id="map-stage">
+        <div class="map-toolbar-top">
+          <div class="map-status-banner">
+            <span id="map-pin-indicator" class="pin-indicator idle" aria-hidden="true">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
+                <circle cx="12" cy="10" r="3" />
+              </svg>
+            </span>
+            <div id="map-status-text" class="map-status-text">
+              <strong>Click anywhere on the U.S. map</strong> to drop your location &amp; discover nearby weekend farmers.
+            </div>
+          </div>
+
+          <div class="day-segmented" role="group" aria-label="Filter by weekend day">
+            <button id="day-all" class="day-btn active" data-day="all" type="button">All Weekend</button>
+            <button id="day-sat" class="day-btn" data-day="Saturday" type="button">Saturday</button>
+            <button id="day-sun" class="day-btn" data-day="Sunday" type="button">Sunday</button>
+          </div>
+        </div>
+
+        <!-- Contextual Radius Bar (Shown once user drops a point or searches a city/ZIP) -->
+        <div id="radius-bar" class="radius-bar" aria-label="Driving radius filter">
+          <div class="radius-group">
+            <span class="radius-label">Shopping radius:</span>
+            <button class="radius-chip" data-radius="50" type="button">50 mi</button>
+            <button class="radius-chip active" data-radius="150" type="button">150 mi</button>
+            <button class="radius-chip" data-radius="300" type="button">300 mi</button>
+            <button class="radius-chip" data-radius="9999" type="button">All U.S.</button>
+          </div>
+          <button id="reset-point-btn" class="btn-reset-point" type="button">
+            <span>&times; Clear Pin &amp; View All U.S.</span>
+          </button>
+        </div>
+
+        <!-- Cartographic SVG Viewport -->
+        <div id="map-viewport" class="map-viewport">
+          <svg
+            id="us-map-svg"
+            viewBox="0 0 975 618"
+            role="img"
+            aria-label="Interactive map of the United States showing weekend farmers markets"
+          >
+            <defs>
+              <filter id="land-shadow" x="-5%" y="-5%" width="110%" height="110%">
+                <feDropShadow dx="0" dy="3" stdDeviation="4" flood-color="#3c3323" flood-opacity="0.14" />
+              </filter>
+            </defs>
+
+            <!-- Subtle Cartographic Graticule Arcs -->
+            <g id="map-graticule" aria-hidden="true">
+              <path class="graticule-line" d="M 30 130 Q 488 205 945 115" />
+              <path class="graticule-line" d="M 20 270 Q 488 345 955 250" />
+              <path class="graticule-line" d="M 40 415 Q 488 490 935 395" />
+              <path class="graticule-line" d="M 215 25 Q 190 310 155 585" />
+              <path class="graticule-line" d="M 488 20 L 488 605" />
+              <path class="graticule-line" d="M 755 25 Q 785 310 825 585" />
+            </g>
+
+            <!-- Alaska & Hawaii Inset Frames -->
+            <g id="map-insets" aria-hidden="true">
+              <rect class="inset-frame" x="6" y="458" width="206" height="154" rx="10" />
+              <text class="inset-caption" x="16" y="474">ALASKA</text>
+              <rect class="inset-frame" x="218" y="520" width="126" height="92" rx="10" />
+              <text class="inset-caption" x="229" y="602">HAWAIʻI</text>
+            </g>
+
+            <!-- Cartographic Compass Rose (Top-Right Atlantic Corner) -->
+            <g id="compass-rose" transform="translate(918, 520)" aria-hidden="true" opacity="0.52">
+              <circle cx="0" cy="0" r="22" fill="none" stroke="#5D574A" stroke-width="0.9" stroke-dasharray="2 2" />
+              <path d="M 0 -20 L 4 -4 L 0 -7 L -4 -4 Z" fill="#24513B" />
+              <path d="M 0 20 L 3 4 L 0 7 L -3 4 Z" fill="#5D574A" />
+              <path d="M -20 0 L -4 -3 L -7 0 L -4 3 Z" fill="#5D574A" />
+              <path d="M 20 0 L 4 -3 L 7 0 L 4 3 Z" fill="#5D574A" />
+              <text x="0" y="-26" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8.5" font-weight="600" fill="#24513B">N</text>
+            </g>
+
+            <!-- Dynamic Map Layers Populated by app.js -->
+            <g id="states-layer" filter="url(#land-shadow)"></g>
+            <g id="labels-layer"></g>
+            <g id="user-layer"></g>
+            <g id="pins-layer"></g>
+          </svg>
+
+          <!-- Floating Hover Tooltip -->
+          <div id="map-tooltip" class="map-tooltip" role="tooltip" aria-hidden="true">
+            <div id="tooltip-title" class="map-tooltip-title"></div>
+            <div id="tooltip-meta" class="map-tooltip-meta"></div>
+          </div>
+        </div>
+
+        <!-- Bottom Overlay: Legend & Zoom Controls -->
+        <div class="map-controls-bottom">
+          <div class="map-legend">
+            <span class="legend-item">
+              <span class="legend-dot market"></span>
+              <span>Verified Weekend Market</span>
+            </span>
+            <span class="legend-item">
+              <span class="legend-dot user"></span>
+              <span>Your Location Point</span>
+            </span>
+          </div>
+
+          <div class="zoom-controls" aria-label="Map zoom controls">
+            <button id="zoom-in-btn" class="zoom-btn" type="button" title="Zoom in">+</button>
+            <button id="zoom-out-btn" class="zoom-btn" type="button" title="Zoom out">&minus;</button>
+            <button id="zoom-reset-btn" class="zoom-btn" type="button" title="Reset view to full United States">Full U.S.</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Nearby Markets & Real Farmers Explorer Panel -->
+      <aside class="explorer-panel" id="explorer-panel" aria-label="Nearby markets and attending real farmers">
+        <div class="explorer-header">
+          <div id="explorer-kicker" class="explorer-kicker">Nationwide Directory</div>
+          <div class="explorer-title-row">
+            <h2 id="explorer-title" class="explorer-title">Where You Can Shop This Weekend</h2>
+          </div>
+          <p id="explorer-sub" class="explorer-sub">
+            Click your corner of the map or pick a region to see real farmers nearest you.
+          </p>
+        </div>
+
+        <!-- Category & Region Filters -->
+        <div id="filter-strip" class="filter-strip">
+          <div id="category-pills" class="category-pills" role="tablist" aria-label="Filter farmers by harvest category"></div>
+          <div class="region-jump-row">
+            <label class="snap-toggle">
+              <input id="snap-only-checkbox" type="checkbox" />
+              <span>SNAP / EBT &amp; Market Match</span>
+            </label>
+            <select id="region-jump-select" class="region-select" aria-label="Jump to U.S. region">
+              <option value="">Jump to region...</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Dynamic Content: Nearby Markets List OR Selected Market's Real Farmers Roster -->
+        <div id="explorer-body" class="explorer-body"></div>
+      </aside>
+    </section>
+
+    <!-- Editorial Showcase: Meet This Weekend's Real Farmers Across America -->
+    <section class="editorial-section" aria-label="Meet This Weekend's Real Farmers">
+      <div class="section-header">
+        <div>
+          <div class="section-eyebrow">Direct From The Soil · Dec 12–13</div>
+          <h2>Real growers behind the canvas tents</h2>
+          <p>
+            Every farmer featured here grows, raises, or milks what sits on their weekend table—click any
+            grower to jump straight to their market pin on the United States map.
+          </p>
+        </div>
+        <button id="shuffle-spotlight-btn" class="btn-secondary" type="button">
+          Show More Growers
+        </button>
+      </div>
+
+      <div id="spotlight-grid" class="spotlight-grid"></div>
+    </section>
+
+    <!-- Why Producer-Only Matters Promise Strip -->
+    <section class="pledge-band" aria-label="How we verify real farmers">
+      <div class="pledge-lead">
+        <h2>Why we highlight real farmers, not wholesale resellers.</h2>
+        <p>
+          Shoppers deserve to know whose hands grew their food. Every stall on our weekend atlas follows
+          three transparent producer-only standards.
+        </p>
+      </div>
+
+      <div class="pledge-pillar">
+        <div class="pledge-num">01 / GROWN BY THE SELLER</div>
+        <h3>The farmer runs the table</h3>
+        <p>
+          Zero auction-house flips or peeled-off sticker produce. Every listed booth is staffed by the
+          farm family or crew that planted and harvested it.
+        </p>
+      </div>
+
+      <div class="pledge-pillar">
+        <div class="pledge-num">02 / FARM-TO-STALL MILEAGE</div>
+        <h3>Transparent local distance</h3>
+        <p>
+          Each farmer profile publishes the exact county and mileage driven from their fields to your
+          neighborhood market plaza.
+        </p>
+      </div>
+
+      <div class="pledge-pillar">
+        <div class="pledge-num">03 / WEEKLY HARVEST NOTES</div>
+        <h3>What’s actually in season</h3>
+        <p>
+          Real farms follow the frost and sun. Read each grower’s field dispatch before Saturday morning
+          to see what was picked this week.
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div>
+      <strong>Farmers Market</strong> — Interactive U.S. Weekend Grower Atlas. Built to connect shoppers directly with working American family farms.
+    </div>
+    <div>
+      Tip: Click anywhere on the U.S. map to drop your location pin, or drag while zoomed in to explore regional growers.
+    </div>
+  </footer>
+
+  <!-- Meet the Farmer Profile Modal -->
+  <div id="farmer-modal-backdrop" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="farmer-modal-title">
+    <div class="modal-card" id="farmer-modal-card"></div>
+  </div>
+
+  <!-- List a Real Farmer Modal -->
+  <div id="add-farmer-backdrop" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="add-farmer-heading">
+    <div class="modal-card">
+      <div class="form-modal-head">
+        <div>
+          <h3 id="add-farmer-heading">Add a Real Farmer to the Weekend Atlas</h3>
+          <p>Growers and market managers can publish a verified producer-only stall directly onto the U.S. map.</p>
+        </div>
+        <button id="close-add-farmer-btn" class="modal-close-btn" type="button" aria-label="Close">&times;</button>
+      </div>
+      <form id="add-farmer-form" class="farmer-form">
+        <div class="form-field">
+          <label for="input-farm-name">Farm Name *</label>
+          <input id="input-farm-name" name="farmName" required placeholder="e.g. Cedar Creek Heritage Orchard" />
+        </div>
+        <div class="form-field">
+          <label for="input-farmer-name">Farmer / Grower Name(s) *</label>
+          <input id="input-farmer-name" name="farmerName" required placeholder="e.g. Clara & Sam Miller" />
+        </div>
+        <div class="form-field">
+          <label for="input-market-city">Market City &amp; State *</label>
+          <select id="input-market-city" name="marketId" required></select>
+        </div>
+        <div class="form-field">
+          <label for="input-category">Primary Harvest Category *</label>
+          <select id="input-category" name="category" required>
+            <option value="produce">Vegetables &amp; Roots</option>
+            <option value="orchard">Orchards &amp; Citrus</option>
+            <option value="meat-eggs">Pasture Eggs &amp; Meat</option>
+            <option value="dairy">Farmstead Dairy</option>
+            <option value="honey-maple">Honey &amp; Maple</option>
+            <option value="bakery-grains">Heritage Grains</option>
+          </select>
+        </div>
+        <div class="form-field">
+          <label for="input-origin">Farm Town &amp; Distance (miles) *</label>
+          <input id="input-origin" name="originTown" required placeholder="e.g. Sebastopol, CA (48 mi)" />
+        </div>
+        <div class="form-field">
+          <label for="input-stall">Stall Location &amp; Day *</label>
+          <input id="input-stall" name="stall" required placeholder="e.g. North Row · Stall 14" />
+        </div>
+        <div class="form-field full">
+          <label for="input-bringing">What You Are Harvesting This Weekend (comma-separated) *</label>
+          <input id="input-bringing" name="bringing" required placeholder="e.g. Heirloom Carrots, Lacinato Kale, Raw Wildflower Honey" />
+        </div>
+        <div class="form-field full">
+          <label for="input-note">Grower’s Field Note *</label>
+          <textarea id="input-note" name="fieldNote" required placeholder="Share a quick note about what you harvested for shoppers this weekend..."></textarea>
+        </div>
+        <div class="form-actions">
+          <button id="cancel-add-farmer-btn" class="btn-secondary" type="button">Cancel</button>
+          <button class="btn-primary" type="submit">Publish Grower to Map</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Weekend Shopping Plan Drawer -->
+  <div id="basket-drawer-backdrop" class="drawer-backdrop" role="dialog" aria-modal="true" aria-labelledby="basket-drawer-title">
+    <div class="drawer-panel">
+      <div class="drawer-header">
+        <div>
+          <h3 id="basket-drawer-title">Your Weekend Shopping Plan</h3>
+          <div style="font-size: 0.78rem; color: var(--ink-secondary); margin-top: 2px;">Saved real farmers &amp; stalls for Sat–Sun Dec 12–13</div>
+        </div>
+        <button id="close-basket-btn" class="modal-close-btn" type="button" aria-label="Close shopping plan">&times;</button>
+      </div>
+      <div id="basket-drawer-body" class="drawer-body"></div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>

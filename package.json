@@ -1,0 +1,10 @@
+{
+  "name": "farmers-market",
+  "version": "1.0.0",
+  "description": "Interactive United States weekend farmers market atlas spotlighting verified producer-only real farmers.",
+  "type": "module",
+  "scripts": {
+    "dev": "node server.js",
+    "start": "node server.js"
+  }
+}
